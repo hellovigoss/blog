@@ -9,6 +9,12 @@
   --radius: 14px;
 }
 
+/* Category accent palettes: paper / tech / life / archive */
+.post--paper { --accent: #3b5bdb; --accent-soft: #eef3ff; }
+.post--tech { --accent: #2f9e44; --accent-soft: #ebfbee; }
+.post--life { --accent: #e8590c; --accent-soft: #fff4e6; }
+.post--archive { --accent: #868e96; --accent-soft: #f1f3f5; }
+
 * { box-sizing: border-box; }
 
 html, body { margin: 0; padding: 0; }
@@ -27,6 +33,7 @@ a:hover { text-decoration: underline; }
 
 .wrap { max-width: 860px; margin: 0 auto; padding: 0 20px; }
 
+/* Header */
 .site-header {
   background: var(--card);
   border-bottom: 1px solid var(--line);
@@ -57,6 +64,7 @@ a:hover { text-decoration: underline; }
 
 .nav a:hover { color: var(--brand); text-decoration: none; }
 
+/* Layout */
 main.wrap { padding-top: 28px; padding-bottom: 48px; }
 
 .page-title {
@@ -64,11 +72,13 @@ main.wrap { padding-top: 28px; padding-bottom: 48px; }
   margin: 0 0 22px;
 }
 
+/* Post cards on index */
 .post-list { display: flex; flex-direction: column; gap: 18px; }
 
 .post-card {
   background: var(--card);
   border: 1px solid var(--line);
+  border-left: 3px solid var(--accent, var(--brand));
   border-radius: var(--radius);
   padding: 22px 24px;
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
@@ -76,7 +86,7 @@ main.wrap { padding-top: 28px; padding-bottom: 48px; }
 
 .post-title { margin: 0 0 8px; font-size: 18px; line-height: 1.5; }
 .post-title a { color: var(--ink); }
-.post-title a:hover { color: var(--brand); text-decoration: none; }
+.post-title a:hover { color: var(--accent, var(--brand)); text-decoration: none; }
 
 .post-meta {
   display: flex;
@@ -87,13 +97,20 @@ main.wrap { padding-top: 28px; padding-bottom: 48px; }
   margin-bottom: 10px;
 }
 
-.post-meta .cat { color: var(--brand); }
+.post-meta .cat {
+  color: var(--accent, var(--brand));
+  background: var(--accent-soft, var(--brand-soft));
+  border-radius: 6px;
+  padding: 1px 8px;
+}
 
 .post-excerpt { margin: 0; color: var(--ink-soft); }
 
+/* Single post */
 .post {
   background: var(--card);
   border: 1px solid var(--line);
+  border-left: 3px solid var(--accent, var(--brand));
   border-radius: var(--radius);
   padding: 28px 30px;
 }
@@ -136,6 +153,7 @@ main.wrap { padding-top: 28px; padding-bottom: 48px; }
 
 .post-content pre code { background: none; color: inherit; padding: 0; }
 
+/* Archive list */
 .archive-list { display: flex; flex-direction: column; gap: 14px; }
 .archive-item {
   background: var(--card);
@@ -146,6 +164,7 @@ main.wrap { padding-top: 28px; padding-bottom: 48px; }
 
 .archive-item .date { color: var(--ink-soft); font-size: 13px; margin-right: 12px; }
 
+/* Footer */
 .site-footer {
   border-top: 1px solid var(--line);
   background: var(--card);
