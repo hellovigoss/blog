@@ -1,0 +1,17 @@
+<svg viewBox="0 0 720 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DAG-GRPO 流程示意">
+<rect x="20" y="60" width="150" height="60" rx="10" fill="#eef3ff" stroke="#3b5bdb"/>
+<text x="95" y="86" text-anchor="middle" font-size="13" font-weight="600" fill="#1f2933">① 采样 G 棵树</text>
+<text x="95" y="106" text-anchor="middle" font-size="12" fill="#6b7280">每题一组分支轨迹</text>
+<line x1="170" y1="90" x2="205" y2="90" stroke="#94a3b8" stroke-width="1.5"/>
+<rect x="205" y="60" width="150" height="60" rx="10" fill="#f3f4f6" stroke="#94a3b8"/>
+<text x="280" y="86" text-anchor="middle" font-size="13" font-weight="600" fill="#1f2933">② 二元奖励</text>
+<text x="280" y="106" text-anchor="middle" font-size="12" fill="#6b7280">R = 2y − 1</text>
+<line x1="355" y1="90" x2="390" y2="90" stroke="#94a3b8" stroke-width="1.5"/>
+<rect x="390" y="60" width="150" height="60" rx="10" fill="#f3f4f6" stroke="#94a3b8"/>
+<text x="465" y="86" text-anchor="middle" font-size="13" font-weight="600" fill="#1f2933">③ 树级优势</text>
+<text x="465" y="106" text-anchor="middle" font-size="12" fill="#6b7280">Leave-One-Out</text>
+<line x1="540" y1="90" x2="575" y2="90" stroke="#94a3b8" stroke-width="1.5"/>
+<rect x="575" y="60" width="125" height="60" rx="10" fill="#e6f4ea" stroke="#2f9e6e"/>
+<text x="637" y="82" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2933">④ 单次前反向</text>
+<text x="637" y="102" text-anchor="middle" font-size="11" fill="#6b7280">共享前缀 · 梯度穿 read 边</text>
+</svg>

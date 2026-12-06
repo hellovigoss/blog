@@ -1,0 +1,19 @@
+<svg viewBox="0 0 720 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Octopus 分支树示意">
+<rect x="300" y="20" width="120" height="44" rx="10" fill="#3b5bdb"/>
+<text x="360" y="47" text-anchor="middle" font-size="14" fill="#fff">根线程</text>
+<line x1="330" y1="64" x2="170" y2="116" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="360" y1="64" x2="360" y2="116" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="390" y1="64" x2="550" y2="116" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="100" y="116" width="140" height="44" rx="10" fill="#f3f4f6" stroke="#94a3b8"/>
+<text x="170" y="143" text-anchor="middle" font-size="13" fill="#1f2933">分支 A</text>
+<rect x="290" y="116" width="140" height="44" rx="10" fill="#f3f4f6" stroke="#94a3b8"/>
+<text x="360" y="143" text-anchor="middle" font-size="13" fill="#1f2933">分支 B</text>
+<rect x="480" y="116" width="140" height="44" rx="10" fill="#f3f4f6" stroke="#94a3b8"/>
+<text x="550" y="143" text-anchor="middle" font-size="13" fill="#1f2933">分支 C</text>
+<path d="M170 116 Q120 86 170 64" fill="none" stroke="#e05252" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="96" y="96" font-size="12" fill="#b42318">rewind 回退</text>
+<line x1="240" y1="138" x2="480" y2="138" stroke="#f08c00" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="360" y="178" text-anchor="middle" font-size="12" fill="#b25e09">read 跨分支查阅</text>
+<rect x="260" y="196" width="200" height="38" rx="10" fill="#eef3ff" stroke="#3b5bdb"/>
+<text x="360" y="220" text-anchor="middle" font-size="13" fill="#1f2933">父分支汇总上报（done）</text>
+</svg>

@@ -1,0 +1,14 @@
+<svg viewBox="0 0 720 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="read 分层挂载示意">
+<rect x="40" y="36" width="300" height="110" rx="12" fill="#eef3ff" stroke="#3b5bdb" stroke-width="1.5"/>
+<text x="190" y="74" text-anchor="middle" font-size="16" font-weight="600" fill="#1f2933">读者循环层</text>
+<text x="190" y="108" text-anchor="middle" font-size="13" fill="#374151">保留读者任务状态</text>
+<text x="190" y="130" text-anchor="middle" font-size="13" fill="#374151">外来页面被跳过</text>
+<rect x="380" y="36" width="300" height="110" rx="12" fill="#f3f4f6" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="530" y="74" text-anchor="middle" font-size="16" font-weight="600" fill="#1f2933">读者注意力层</text>
+<text x="530" y="108" text-anchor="middle" font-size="13" fill="#374151">挂载对方分支 KV 页面</text>
+<text x="530" y="130" text-anchor="middle" font-size="13" fill="#374151">不占读者窗口、不写新页面</text>
+<rect x="40" y="176" width="300" height="44" rx="10" fill="#fdecec"/>
+<text x="190" y="203" text-anchor="middle" font-size="13" fill="#b42318">粘贴文本：偏离读者任务 57.9%</text>
+<rect x="380" y="176" width="300" height="44" rx="10" fill="#e6f4ea"/>
+<text x="530" y="203" text-anchor="middle" font-size="13" fill="#1a7f37">分层挂载：偏离 2.7% · 保留 92.2%</text>
+</svg>
