@@ -5,7 +5,7 @@
 <nav><a href="../index.html">首页</a><a href="../about.html">关于</a></nav></div></header>
 <main><div class="wrap"><article class="post"><h1>不让框架拆上下文：Octopus 用共享 KV 记忆让模型自己分叉、回退、查阅</h1><div class="meta" style="color:#6b7280;font-size:13px;margin-bottom:18px">2026-12-06 · <span class="tag new">技术笔记</span></div><div class="callout">
 <strong>论文</strong>：Octopus: One Brain, Many Branches — Learning Multi-Agent Collaboration through Shared KV Memory（arXiv:2611.06956v3，2026-12-01 修订）
-<strong>链接</strong>：摘要页 [https://arxiv.org/abs/2611.06956v3](https://arxiv.org/abs/2611.06956v3) ｜ HTML 全文 [https://arxiv.org/html/2611.06956v3](https://arxiv.org/html/2611.06956v3) ｜ 代码仓库 [https://github.com/shatianming5/octopus](https://github.com/shatianming5/octopus)
+<strong>链接</strong>：摘要页 https://arxiv.org/abs/2611.06956v3 ｜ HTML 全文 https://arxiv.org/html/2611.06956v3 ｜ 代码仓库 https://github.com/shatianming5/octopus
 本文基于上述 v3 版本解读。
 </div>
 <p>Octopus 要解决的问题很直接：长任务里，交接什么、忘掉什么、查阅谁，现在都由外部框架规则决定，模型自己不参与取舍。论文让同一个模型在共享 KV 记忆上跑一棵分支树，用 fork、rewind、read 三个操作自己做记忆决策，再由 DAG-GRPO 只从最终答案奖励训练这套协作行为。</p>
