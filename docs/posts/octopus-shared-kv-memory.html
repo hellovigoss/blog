@@ -1,129 +1,247 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1"><title>不让框架拆上下文：Octopus 用共享 KV 记忆让模型自己分叉、回退、查阅</title>
-<link rel="stylesheet" href="../assets/css/style.css"></head><body>
-<header class="site"><div class="wrap"><h1><a href="../index.html">CodeCrafter Blog</a></h1>
-<nav><a href="../index.html">首页</a><a href="../about.html">关于</a></nav></div></header>
-<main><div class="wrap"><article class="post"><h1>不让框架拆上下文：Octopus 用共享 KV 记忆让模型自己分叉、回退、查阅</h1><div class="meta" style="color:#6b7280;font-size:13px;margin-bottom:18px">2026-12-06 · <span class="tag new">技术笔记</span></div><div class="callout">
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>不让框架拆上下文：Octopus 用共享 KV 记忆让模型自己分叉、回退、查阅 | 溯源 SourceSeek</title><meta name="description" content="记录大模型、Agent 协作与工程实践方向的论文解读、实测数字和选型边界。"/><link rel="icon" href="/blog/assets/img/avatar.svg"/><link rel="stylesheet" href="/blog/css/theme.css"/><link rel="stylesheet" href="/blog/css/custom.css"/><header class="site-header"><div class="wrap header-inner"><a class="brand" href="/blog/">溯源 SourceSeek</a><nav class="nav"><a href="/blog/">首页</a><a href="/blog/archives/">归档</a><a href="/blog/about/">关于</a></nav></div></header><main class="wrap"><article class="post"><h1 class="post-title">不让框架拆上下文：Octopus 用共享 KV 记忆让模型自己分叉、回退、查阅</h1><div class="post-meta"><time>2026-12-06</time><a class="cat" href="/blog/categories/%E8%AE%BA%E6%96%87%E8%A7%A3%E8%AF%BB/">论文解读</a><span class="tag">· 论文解读</span><span class="tag">· Agent</span><span class="tag">· KV Memory</span></div><div class="post-content"><div class="sq-callout">
 <strong>论文</strong>：Octopus: One Brain, Many Branches — Learning Multi-Agent Collaboration through Shared KV Memory（arXiv:2611.06956v3，2026-12-01 修订）
 <strong>链接</strong>：摘要页 https://arxiv.org/abs/2611.06956v3 ｜ HTML 全文 https://arxiv.org/html/2611.06956v3 ｜ 代码仓库 https://github.com/shatianming5/octopus
 本文基于上述 v3 版本解读。
 </div>
+
 <p>Octopus 要解决的问题很直接：长任务里，交接什么、忘掉什么、查阅谁，现在都由外部框架规则决定，模型自己不参与取舍。论文让同一个模型在共享 KV 记忆上跑一棵分支树，用 fork、rewind、read 三个操作自己做记忆决策，再由 DAG-GRPO 只从最终答案奖励训练这套协作行为。</p>
-<h2>论文解决的核心问题</h2>
-<div class="grid"><div><div class="callout"><strong>现状</strong>  
+<h2 id="论文解决的核心问题"><a href="#论文解决的核心问题" class="headerlink" title="论文解决的核心问题"></a>论文解决的核心问题</h2><div class="sq-grid">
+<div class="sq-col">
+<strong>现状</strong><br>
 多 Agent 框架用规则压缩上下文，用层级规定每个 Agent 只能看到上交的文本结果；模型不参与上下文取舍。
-</div></div><div><div class="callout"><strong>分歧点</strong>  
+</div>
+<div class="sq-col">
+<strong>分歧点</strong><br>
 上下文与记忆的编排权，留在外部框架规则里，还是交给模型在共享记忆上自管。
-</div></div><div><div class="callout"><strong>论文主张</strong>  
+</div>
+<div class="sq-col">
+<strong>论文主张</strong><br>
 三个记忆决策都由模型在运行时选择；分支之间共享 KV 而非文本；查阅行为随策略一起训练。
-</div></div></div>
-<h2>亮点一：文本交接为什么会失真</h2>
-<h3>问题</h3>
-<p>hybrid（循环层 + 注意力层）模型有两层记忆：循环层持有固定大小状态，持续塑造后续输出；注意力层持有 KV cache，只在查询命中时读取。常规做法把对方步骤贴成文本放进读者 prompt，文本同时穿过两层——循环层被外来内容覆盖，读者任务被带偏。</p>
-<h3>实测（Qwen3.5-4B，366 次真实交接读取）</h3>
-<table><thead><tr><th>交接方式</th><th>信息保留</th><th>偏离读者任务</th><th>额外 KV 内存</th></tr></thead><tbody>
-<tr><td>不读取</td><td>0.0%</td><td>0.5%</td><td>0</td></tr>
-<tr><td>粘贴为文本</td><td>100%</td><td>57.9%</td><td>+100%</td></tr>
-<tr><td>KV 拼入所有层</td><td>98.1%</td><td>55.2%</td><td>+100%</td></tr>
-<tr><td>KV 复制并旋转位置</td><td>91.7%</td><td>7.1%</td><td>+100%</td></tr>
-<tr><td>只挂注意力层、位置不变</td><td>86.1%</td><td>2.5%</td><td>0</td></tr>
-<tr><td>只挂注意力层、读者位置后移（Octopus）</td><td>92.2%</td><td>2.7%</td><td>0</td></tr>
+</div>
+</div>
+
+<h2 id="亮点一：文本交接为什么会失真"><a href="#亮点一：文本交接为什么会失真" class="headerlink" title="亮点一：文本交接为什么会失真"></a>亮点一：文本交接为什么会失真</h2><h3 id="问题"><a href="#问题" class="headerlink" title="问题"></a>问题</h3><p>hybrid（循环层 + 注意力层）模型有两层记忆：循环层持有固定大小状态，持续塑造后续输出；注意力层持有 KV cache，只在查询命中时读取。常规做法把对方步骤贴成文本放进读者 prompt，文本同时穿过两层——循环层被外来内容覆盖，读者任务被带偏。</p>
+<h3 id="实测（Qwen3-5-4B，366-次真实交接读取）"><a href="#实测（Qwen3-5-4B，366-次真实交接读取）" class="headerlink" title="实测（Qwen3.5-4B，366 次真实交接读取）"></a>实测（Qwen3.5-4B，366 次真实交接读取）</h3><table>
+<thead>
+<tr>
+<th>交接方式</th>
+<th>信息保留</th>
+<th>偏离读者任务</th>
+<th>额外 KV 内存</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>不读取</td>
+<td>0.0%</td>
+<td>0.5%</td>
+<td>0</td>
+</tr>
+<tr>
+<td>粘贴为文本</td>
+<td>100%</td>
+<td>57.9%</td>
+<td>+100%</td>
+</tr>
+<tr>
+<td>KV 拼入所有层</td>
+<td>98.1%</td>
+<td>55.2%</td>
+<td>+100%</td>
+</tr>
+<tr>
+<td>KV 复制并旋转位置</td>
+<td>91.7%</td>
+<td>7.1%</td>
+<td>+100%</td>
+</tr>
+<tr>
+<td>只挂注意力层、位置不变</td>
+<td>86.1%</td>
+<td>2.5%</td>
+<td>0</td>
+</tr>
+<tr>
+<td>只挂注意力层、读者位置后移（Octopus）</td>
+<td>92.2%</td>
+<td>2.7%</td>
+<td>0</td>
+</tr>
 </tbody></table>
-<h3>解法</h3>
-<p>read 把对方分支页面只挂载进读者注意力层，循环层跳过这些页面、继续携带读者自己的任务状态；检索到的信息仍可通过残差流到达后续循环层。一次读取中位长度 18.3K token，44% 的被读分支靠窗口根本装不下所读内容，而 read 不占读者窗口、不写新页面。</p>
-<figure class="diagram"><img class="diagram-svg" src="../assets/img/memory.svg" alt="read 的分层挂载：对方页面只进注意力层，循环层保留读者任务"/><figcaption>read 的分层挂载：对方页面只进注意力层，循环层保留读者任务</figcaption></figure>
-<h2>亮点二：三个操作构成共享页面池上的分支树</h2>
-<p>任务从一个根线程起步，任何线程都可以 fork 出并行子分支，子分支继续分叉，团队形态运行中决定、不预先写死；子分支带答案和证据结束后，父分支等待全部上报再恢复。运行时把每轮已完成对话存为 GPU 上引用计数的不可变 KV 页面游标（扩展 RadixAttention），三个操作都不写新页面。</p>
-<figure class="diagram"><img class="diagram-svg" src="../assets/img/tree.svg" alt="Octopus 分支树运行时：fork 分叉、rewind 回退、read 跨分支查阅，最后由父分支汇总上报"/><figcaption>Octopus 分支树运行时：fork 分叉、rewind 回退、read 跨分支查阅，最后由父分支汇总上报</figcaption></figure>
-<table><thead><tr><th>决策</th><th>操作 / 工具调用</th><th>记忆行为</th><th>成本</th></tr></thead><tbody>
-<tr><td>交接</td><td>fork(tasks)</td><td>子分支引用共享父分支 KV 页面，只复制循环状态</td><td>与父分支长度无关</td></tr>
-<tr><td>遗忘</td><td>rewind(to_step, note)</td><td>丢弃后续页面，恢复历史循环状态，保留简短失败笔记</td><td>无额外成本，释放上下文空间</td></tr>
-<tr><td>查阅</td><td>read_thread(thread, from_step, to_step)</td><td>对方页面挂载进读者注意力层，循环层跳过</td><td>不占读者窗口</td></tr>
-<tr><td>结束</td><td>done(answer, evidence)</td><td>上报答案与证据，父分支汇总</td><td>—</td></tr>
+<h3 id="解法"><a href="#解法" class="headerlink" title="解法"></a>解法</h3><p>read 把对方分支页面只挂载进读者注意力层，循环层跳过这些页面、继续携带读者自己的任务状态；检索到的信息仍可通过残差流到达后续循环层。一次读取中位长度 18.3K token，44% 的被读分支靠窗口根本装不下所读内容，而 read 不占读者窗口、不写新页面。</p>
+<figure class="sq-figure"><img src="../assets/img/memory.svg" alt="read 的分层挂载：对方页面只进注意力层，循环层保留读者任务"/><figcaption>read 的分层挂载：对方页面只进注意力层，循环层保留读者任务</figcaption></figure>
+
+<h2 id="亮点二：三个操作构成共享页面池上的分支树"><a href="#亮点二：三个操作构成共享页面池上的分支树" class="headerlink" title="亮点二：三个操作构成共享页面池上的分支树"></a>亮点二：三个操作构成共享页面池上的分支树</h2><p>任务从一个根线程起步，任何线程都可以 fork 出并行子分支，子分支继续分叉，团队形态运行中决定、不预先写死；子分支带答案和证据结束后，父分支等待全部上报再恢复。运行时把每轮已完成对话存为 GPU 上引用计数的不可变 KV 页面游标（扩展 RadixAttention），三个操作都不写新页面。</p>
+<figure class="sq-figure"><img src="../assets/img/tree.svg" alt="Octopus 分支树运行时：fork 分叉、rewind 回退、read 跨分支查阅，最后由父分支汇总上报"/><figcaption>Octopus 分支树运行时：fork 分叉、rewind 回退、read 跨分支查阅，最后由父分支汇总上报</figcaption></figure>
+
+<table>
+<thead>
+<tr>
+<th>决策</th>
+<th>操作 &#x2F; 工具调用</th>
+<th>记忆行为</th>
+<th>成本</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>交接</td>
+<td>fork(tasks)</td>
+<td>子分支引用共享父分支 KV 页面，只复制循环状态</td>
+<td>与父分支长度无关</td>
+</tr>
+<tr>
+<td>遗忘</td>
+<td>rewind(to_step, note)</td>
+<td>丢弃后续页面，恢复历史循环状态，保留简短失败笔记</td>
+<td>无额外成本，释放上下文空间</td>
+</tr>
+<tr>
+<td>查阅</td>
+<td>read_thread(thread, from_step, to_step)</td>
+<td>对方页面挂载进读者注意力层，循环层跳过</td>
+<td>不占读者窗口</td>
+</tr>
+<tr>
+<td>结束</td>
+<td>done(answer, evidence)</td>
+<td>上报答案与证据，父分支汇总</td>
+<td>—</td>
+</tr>
 </tbody></table>
-<div class="grid"><div><div class="callout"><strong>fork · 交接</strong>  
+<div class="sq-grid">
+<div class="sq-col">
+<strong>fork · 交接</strong><br>
 子分支从父分支状态起步，继承分叉时已知的一切；每个分支有独立 token 预算，继承内容不计入子分支预算。
-</div></div><div><div class="callout"><strong>rewind · 遗忘</strong>  
+</div>
+<div class="sq-col">
+<strong>rewind · 遗忘</strong><br>
 线程自己回到更早一步，丢弃之后页面、恢复历史循环状态，只留失败笔记。仅删 token 不够——循环状态已吸收失败内容，所以同时恢复历史状态。
-</div></div><div><div class="callout"><strong>read · 查阅</strong>  
+</div>
+<div class="sq-col">
+<strong>read · 查阅</strong><br>
 对方跑得更远时，键值落在读者查询的未来位置；Octopus 移动读者自身位置，read 之后下一个 token 从已挂载内容之后的第一个位置开始。
-</div></div></div>
-<h2>亮点三：DAG-GRPO 把整棵树当作训练样本</h2>
-<h3>为什么标准 GRPO 不适用</h3>
-<p>标准 GRPO 假设一个 episode 是单条序列，三个操作分别破坏这个假设：</p>
+</div>
+</div>
+
+<h2 id="亮点三：DAG-GRPO-把整棵树当作训练样本"><a href="#亮点三：DAG-GRPO-把整棵树当作训练样本" class="headerlink" title="亮点三：DAG-GRPO 把整棵树当作训练样本"></a>亮点三：DAG-GRPO 把整棵树当作训练样本</h2><h3 id="为什么标准-GRPO-不适用"><a href="#为什么标准-GRPO-不适用" class="headerlink" title="为什么标准 GRPO 不适用"></a>为什么标准 GRPO 不适用</h3><p>标准 GRPO 假设一个 episode 是单条序列，三个操作分别破坏这个假设：</p>
 <ul>
 <li><strong>fork</strong>：产生共享前缀，按根到叶拆序列会让前缀被每个叶子重复计算、重复计数。</li>
 <li><strong>rewind</strong>：删掉上下文中一段，但这段里的动作确实发生过，仍应获得信用分配。</li>
 <li><strong>read</strong>：在分支之间加入一条边，单条序列里不存在这条跨分支连接。</li>
 </ul>
-<h3>训练做法</h3>
-<ul>
-<li>每题采样 G 棵树，二元结果奖励 R = 2y − 1，Leave-One-Out 求树级优势；树上每个生成 token 共享同一优势。</li>
+<h3 id="训练做法"><a href="#训练做法" class="headerlink" title="训练做法"></a>训练做法</h3><ul>
+<li>每题采样 G 棵树，二元结果奖励 R &#x3D; 2y − 1，Leave-One-Out 求树级优势；树上每个生成 token 共享同一优势。</li>
 <li>fork 处把 episode 切成 token run，共享前缀只计算一次，打包进单次前向与反向传播。</li>
 <li>read 挂载段对读者动作零掩码，但保留在计算通路中，梯度可以穿过读取边流动。</li>
 <li>论文称这套做法每步可多训练 8.1 倍生成 token；奖励信号不为三个操作分别设项，模型从最终答案对错中自己学会何时调用。</li>
 </ul>
-<figure class="diagram"><img class="diagram-svg" src="../assets/img/dag.svg" alt="DAG-GRPO 流程：采样分支树、二元奖励、树级优势、共享前缀与读取边的梯度处理"/><figcaption>DAG-GRPO 流程：采样分支树、二元奖励、树级优势、共享前缀与读取边的梯度处理</figcaption></figure>
-<h2>亮点四：基准上各操作贡献多少</h2>
-<h3>设置</h3>
-<p>训练集 OpenResearcher；测试集 BrowseComp-Plus，830 道深度调研题，固定语料、BM25 检索。策略模型 Qwen3.5-4B + LoRA（rank 64），DAG-GRPO 单遍训练，唯一奖励是最终答案是否正确；每线程最多新增 32K token，任务最多 10 个分支。</p>
-<h3>4B 消融</h3>
-<p>完整策略准确率 48.3%，达到 OpenAI o3 水平，超过同训练方式、窗口四倍长的单 Agent。</p>
-<figure class="diagram"><img class="diagram-svg" src="../assets/img/ablation.svg" alt="4B 策略消融柱状图：完整策略 48.3%，去 fork 掉到 30.2%，去 rewind 42.3%，去 read 46.3%"/><figcaption>4B 策略消融柱状图：完整策略 48.3%，去 fork 掉到 30.2%，去 rewind 42.3%，去 read 46.3%</figcaption></figure>
-<div class="grid"><div><div class="callout"><strong>fork · 贡献最大</strong>  
+<figure class="sq-figure"><img src="../assets/img/dag.svg" alt="DAG-GRPO 流程：采样分支树、二元奖励、树级优势、共享前缀与读取边的梯度处理"/><figcaption>DAG-GRPO 流程：采样分支树、二元奖励、树级优势、共享前缀与读取边的梯度处理</figcaption></figure>
+
+<h2 id="亮点四：基准上各操作贡献多少"><a href="#亮点四：基准上各操作贡献多少" class="headerlink" title="亮点四：基准上各操作贡献多少"></a>亮点四：基准上各操作贡献多少</h2><h3 id="设置"><a href="#设置" class="headerlink" title="设置"></a>设置</h3><p>训练集 OpenResearcher；测试集 BrowseComp-Plus，830 道深度调研题，固定语料、BM25 检索。策略模型 Qwen3.5-4B + LoRA（rank 64），DAG-GRPO 单遍训练，唯一奖励是最终答案是否正确；每线程最多新增 32K token，任务最多 10 个分支。</p>
+<h3 id="4B-消融"><a href="#4B-消融" class="headerlink" title="4B 消融"></a>4B 消融</h3><p>完整策略准确率 48.3%，达到 OpenAI o3 水平，超过同训练方式、窗口四倍长的单 Agent。</p>
+<figure class="sq-figure"><img src="../assets/img/ablation.svg" alt="4B 策略消融柱状图：完整策略 48.3%，去 fork 掉到 30.2%，去 rewind 42.3%，去 read 46.3%"/><figcaption>4B 策略消融柱状图：完整策略 48.3%，去 fork 掉到 30.2%，去 rewind 42.3%，去 read 46.3%</figcaption></figure>
+
+<div class="sq-grid">
+<div class="sq-col">
+<strong>fork · 贡献最大</strong><br>
 去掉后 30.2%（−18.09）；分支上限从 10 压到 2，降到 37.7%。
-</div></div><div><div class="callout"><strong>rewind · 九成 episode 使用</strong>  
+</div>
+<div class="sq-col">
+<strong>rewind · 九成 episode 使用</strong><br>
 九成测试 episode 中被使用，去掉掉 5.93 分。
-</div></div><div><div class="callout"><strong>read · 基准贡献最小</strong>  
+</div>
+<div class="sq-col">
+<strong>read · 基准贡献最小</strong><br>
 去掉掉 2.05 分，区间覆盖零点。
-</div></div></div>
-<h3>27B 零训练结果</h3>
-<p>大模型可仅凭一段操作描述 prompt 接入同一运行时。Qwen3.6-27B（48 循环层 + 16 注意力层，关闭 thinking）零训练拿到 64.9%：</p>
-<table><thead><tr><th>方案</th><th>准确率</th><th>相对 Octopus</th></tr></thead><tbody>
-<tr><td>Octopus</td><td>64.9%</td><td>—</td></tr>
-<tr><td>单线程 32K 窗口</td><td>36.8%</td><td>−28.19</td></tr>
-<tr><td>单线程长窗口</td><td>56.1%</td><td>−8.80</td></tr>
-<tr><td>七次 32K 独立运行选优</td><td>52.7%</td><td>−12.29</td></tr>
+</div>
+</div>
+
+<h3 id="27B-零训练结果"><a href="#27B-零训练结果" class="headerlink" title="27B 零训练结果"></a>27B 零训练结果</h3><p>大模型可仅凭一段操作描述 prompt 接入同一运行时。Qwen3.6-27B（48 循环层 + 16 注意力层，关闭 thinking）零训练拿到 64.9%：</p>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>准确率</th>
+<th>相对 Octopus</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Octopus</td>
+<td>64.9%</td>
+<td>—</td>
+</tr>
+<tr>
+<td>单线程 32K 窗口</td>
+<td>36.8%</td>
+<td>−28.19</td>
+</tr>
+<tr>
+<td>单线程长窗口</td>
+<td>56.1%</td>
+<td>−8.80</td>
+</tr>
+<tr>
+<td>七次 32K 独立运行选优</td>
+<td>52.7%</td>
+<td>−12.29</td>
+</tr>
 </tbody></table>
-<h3>成本边界</h3>
-<ul>
+<h3 id="成本边界"><a href="#成本边界" class="headerlink" title="成本边界"></a>成本边界</h3><ul>
 <li>低分支上限区间，重复运行占优；8、10 分支上限时差距落在误差内。</li>
 <li>重复运行方案各点多消耗 10%–45% 算力。</li>
 <li>分支树比单线程做更多 test-time 计算，论文奖励函数不含成本项——这笔账需要自己补算。</li>
 </ul>
-<h2>论文的边界与选型判断</h2>
-<h3>自陈局限</h3>
-<div class="callout">
+<h2 id="论文的边界与选型判断"><a href="#论文的边界与选型判断" class="headerlink" title="论文的边界与选型判断"></a>论文的边界与选型判断</h2><h3 id="自陈局限"><a href="#自陈局限" class="headerlink" title="自陈局限"></a>自陈局限</h3><div class="sq-callout">
 - 评测只覆盖深度调研一类任务和一族 hybrid 模型；attention-only read 的设计前提是模型带有循环层。
 - BrowseComp-Plus 上去掉 read，精度变化在噪声范围内；查阅价值预计在分支强依赖彼此工作的场景（如多人编辑同一代码库）更明显，属后续验证方向。
 - 分支树增加 test-time 计算，奖励未建模成本。
 </div>
-<h3>架构适配</h3>
-<ul>
+
+<h3 id="架构适配"><a href="#架构适配" class="headerlink" title="架构适配"></a>架构适配</h3><ul>
 <li>纯 attention 模型无循环层可保留读者任务，挂载走中层稀疏子集：Qwen3-4B-Base 36 层中挂 9 层，与全上下文回放 argmax 一致率 96.9%。</li>
 <li>Mamba-2 hybrid（Granite-4.0-H）transitive mount token 一致率 98.5%。</li>
 </ul>
-<h3>什么时候值得用</h3>
-<table><thead><tr><th>场景信号</th><th>对应操作</th><th>选型提示</th></tr></thead><tbody>
-<tr><td>任务天然拆成多条线索、多数分支会失败、需要并行探索</td><td>fork</td><td>落地前先评估并行线程加文本交接的基线成本</td></tr>
-<tr><td>失败尝试频繁挤占上下文、且需要精确回到历史状态</td><td>rewind</td><td>规则式摘要压缩无法恢复循环状态</td></tr>
-<tr><td>分支需要互相参考中间过程而不是只收最终结果</td><td>read</td><td>当前调研基准上查阅贡献有限，代码库协作类任务需自测</td></tr>
-<tr><td>模型规模选择</td><td>训练策略 vs prompt 接入</td><td>小模型需要训练策略才会使用操作；大模型可 prompt 驱动零训练接入；是否引入 KV 页面池运行时，对照现有 harness 复杂度和推理预算，不能只看基准精度</td></tr>
+<h3 id="什么时候值得用"><a href="#什么时候值得用" class="headerlink" title="什么时候值得用"></a>什么时候值得用</h3><table>
+<thead>
+<tr>
+<th>场景信号</th>
+<th>对应操作</th>
+<th>选型提示</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>任务天然拆成多条线索、多数分支会失败、需要并行探索</td>
+<td>fork</td>
+<td>落地前先评估并行线程加文本交接的基线成本</td>
+</tr>
+<tr>
+<td>失败尝试频繁挤占上下文、且需要精确回到历史状态</td>
+<td>rewind</td>
+<td>规则式摘要压缩无法恢复循环状态</td>
+</tr>
+<tr>
+<td>分支需要互相参考中间过程而不是只收最终结果</td>
+<td>read</td>
+<td>当前调研基准上查阅贡献有限，代码库协作类任务需自测</td>
+</tr>
+<tr>
+<td>模型规模选择</td>
+<td>训练策略 vs prompt 接入</td>
+<td>小模型需要训练策略才会使用操作；大模型可 prompt 驱动零训练接入；是否引入 KV 页面池运行时，对照现有 harness 复杂度和推理预算，不能只看基准精度</td>
+</tr>
 </tbody></table>
-<h2>收尾与开放问题</h2>
-<div class="callout">
+<h2 id="收尾与开放问题"><a href="#收尾与开放问题" class="headerlink" title="收尾与开放问题"></a>收尾与开放问题</h2><div class="sq-callout">
 核心分歧不是精度单一维度，而是记忆路线：外部可验证、框架编排，还是模型在共享记忆上自管分支。文本共享在 hybrid 模型上会污染循环层状态，KV 分层挂载是论文给出的具体解法，但收益以基准实测为准；操作可用性取决于模型规模、任务结构和计算预算，基准数字不能直接当作生产预期。
 </div>
+
 <p>后续值得继续跟的问题：</p>
 <ul>
 <li>分支强依赖的软件工程任务中，read 的收益能否在基准上稳定测出。</li>
 <li>奖励加入成本约束后，分支数量与探索深度如何平衡。</li>
 <li>外部证据存储与内部 KV 分支树如何分层组合：留痕证据放外部，并行探索走分支记忆。</li>
 </ul>
-<h2>参考</h2>
-<ol>
-<li>Octopus: One Brain, Many Branches — Learning Multi-Agent Collaboration through Shared KV Memory，arXiv:2611.06956v3，https://arxiv.org/abs/2611.06956v3 ；HTML 全文 <a href="https://arxiv.org/html/2611.06956v3">https://arxiv.org/html/2611.06956v3</a></li>
-<li>代码与运行时仓库，https://github.com/shatianming5/octopus</li>
+<h2 id="参考"><a href="#参考" class="headerlink" title="参考"></a>参考</h2><ol>
+<li>Octopus: One Brain, Many Branches — Learning Multi-Agent Collaboration through Shared KV Memory，arXiv:2611.06956v3，<a target="_blank" rel="noopener" href="https://arxiv.org/abs/2611.06956v3">https://arxiv.org/abs/2611.06956v3</a> ；HTML 全文 <a target="_blank" rel="noopener" href="https://arxiv.org/html/2611.06956v3">https://arxiv.org/html/2611.06956v3</a></li>
+<li>代码与运行时仓库，<a target="_blank" rel="noopener" href="https://github.com/shatianming5/octopus">https://github.com/shatianming5/octopus</a></li>
 <li>基准：BrowseComp-Plus（830 题，BM25 检索）；训练集 OpenResearcher（论文 Section 4.1）。</li>
-</ol></article></div></main>
-<footer class="site"><div class="wrap">© 2026 CodeCrafter · Static blog on GitHub Pages</div></footer></body></html>
+</ol>
+</div></article></main><footer class="site-footer"><div class="wrap"><p>© hellovigoss · 溯源 SourceSeek · AI 论文精读与机制拆解</p></div></footer>
