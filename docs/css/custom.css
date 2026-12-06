@@ -1,0 +1,63 @@
+/* 溯源 SourceSeek — 自定义文章组件样式 */
+
+.post-content .sq-callout {
+  background: #eef3ff;
+  border-left: 3px solid #3b5bdb;
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin: 18px 0;
+  color: #1f2933;
+  line-height: 1.75;
+}
+
+.post-content .sq-callout p { margin: 6px 0; }
+
+.post-content .sq-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 18px 0;
+}
+
+.post-content .sq-col {
+  flex: 1 1 220px;
+  min-width: 220px;
+  box-sizing: border-box;
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 16px;
+  line-height: 1.7;
+}
+
+.post-content .sq-col p { margin: 4px 0; }
+
+.post-content figure.sq-figure {
+  margin: 24px auto;
+  max-width: 720px;
+  text-align: center;
+}
+
+.post-content figure.sq-figure img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.post-content figure.sq-figure figcaption {
+  margin-top: 8px;
+  color: #6b7280;
+  font-size: 13px;
+}
+
+.post-content table {
+  display: table;
+  width: 100%;
+  margin: 18px 0;
+}
+
+@media (max-width: 640px) {
+  .post-content .sq-grid { flex-direction: column; }
+  .post-content .sq-col { min-width: 0; }
+}
