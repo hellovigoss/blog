@@ -1,1 +1,1 @@
-/home/user/Doubao/chats/38456207779483650/blog-site/.publish-test.txt
+file:///home/user/Doubao/chats/38456207779483650/blog-site/.publish-test.txt
