@@ -144,12 +144,53 @@ FrontierCode-AA 2.0 上 Fable 5.2 为 48.8%，Astra 为 48.4%；法律基准 Ast
 - 第三方实测案例中的长时间任务表现、渲染质量和成本，需在私有任务与真实业务轨迹上复核。
 - 基准成本为官方测试口径，不能直接换算成企业项目的长期单位成本。
 
+## 附录：官方与社区视频/交互演示
+
+### 立论
+
+基准表只能证明单项任务通过率，视频和交互演示更适合观察代码、3D、物理、声音与叙事是否在同一个产物里闭环。下面分官方首发素材、社区实测与开源/单文件演示；社区素材属于发布者最佳条件下的作品，不能替代私有业务复测。
+
+### 官方首发素材
+
+| 素材 | 类型 | 观察点 | 来源 |
+|-|-|-|-|
+| OpenAI 官方发布片：官方称由 GPT-6.3 Astra 端到端生成 | 发布视频 | 画面节奏、动画衔接、声音与视觉元素的配合；作为能力演示，不作为生产成片质量证据 | [OpenAI X 帖](https://x.com/OpenAI/status/2131466959531442389) |
+| 单机位网球对拉轨迹重建 | 交互视频案例 | 击球声、球员动作、球运动与三维轨迹视图的对应；透视图看过网高度，俯视图看落点 | [OpenAI 公告](http://www.shturl.cc/02a1af237cd01f631bf25b416f219b8e) |
+| ChatGPT Work / Codex 视频与音频分析说明 | 产品文档演示 | 上传录屏后定位告警前的屏幕变化；上传音频后识别背景噪声、重叠说话和语气 | [OpenAI Help Center](http://www.shturl.cc/6e68c075faa222220d32fe567d33b811) |
+
+### 社区与创作者实测
+
+| 素材 | 创作者/来源 | 类型 | 观察点 |
+|-|-|-|-|
+| Crystal Palace 伦敦遗址 Blender 三维重建 | Thomas Ricouard（@Dimillian），[X 帖](https://x.com/Dimillian/status/2131468152685121921) | Blender 场景漫游视频 | 建筑几何、光照、空间连续性；同时可作为动画音视频理解案例 |
+| Sutro Baths 历史建筑 Blender 重建 | Sharif Shameem（@sharifshameem），[X 帖](https://x.com/sharifshameem/status/2131470229683548483) | 三维场景漫游视频 | 历史图纸与旧照片约束下的建筑结构还原、材质和灯光 |
+| 可玩 3D 物理破坏游戏 | Matt Shumer（@mattshumer_），[X 帖](https://x.com/mattshumer_/status/2131474253505573013) | 浏览器交互游戏演示视频 | 结构坍塌、实时物理反馈与单提示生成；物理规则仍需工程复测 |
+| 网球击球线床受力物理模拟 | Axultan（@axultan），[X 帖](https://x.com/axultan/status/2131517420846424520) | 物理可视化视频 | 球拍线床受力映射、击球物理与代码生成动画 |
+| Zillow 房源转带旁白看房视频 | Justine Moore（@venturetwins），经 [The AI Corner 汇编](https://www.the-ai-corner.com/p/gpt-6-3-astra-playbook-persistent-mode-prompts-2026) | 房源视频生成演示 | 二维户型转三维房间、旁白与镜头时序对齐；需核对房间结构准确性 |
+| Street Fighter 6 比赛转解说视频 | ち～ぽん（@gamemangaanime），经 [The AI Corner 汇编](https://www.the-ai-corner.com/p/gpt-6-3-astra-playbook-persistent-mode-prompts-2026) | 游戏赛事解说视频 | 长视频事件抽取、关键回合定位与解说组织；适合迁移到会议录屏复盘 |
+| Paris Métro 巴黎地铁 1:1 模拟，含实时数据 | Thomas Ricouard，经 [The AI Corner 汇编](https://www.the-ai-corner.com/p/gpt-6-3-astra-playbook-persistent-mode-prompts-2026) | Persistent mode 交互式模拟 | 长任务一次迭代成型；乘客视角、驾驶视角与实时数据接入 |
+| 12 小时 Persistent 模式清理三个仓库、70 个子代理 | Claire Vo，经 [The AI Corner 汇编](https://www.the-ai-corner.com/p/gpt-6-3-astra-playbook-persistent-mode-prompts-2026) | 长任务工程复盘 | 近 25 万行代码删除、对抗式自审与 9 个 PR；代码变更必须保留评审与回滚 |
+| 抖音：校区三维建模，Persistent 五小时迭代 | [抖音视频](https://www.iesdouyin.com/share/video/7718449700559163569) | 三维场景漫游视频 | 第一人称动线、建筑遮挡与光影；发布者注明部分细节为示意 |
+| 抖音：木叶村七小时生成 | [抖音视频](https://www.iesdouyin.com/share/video/7718438295240105545) | 三维场景视频 | 程序化城市/场景生成与连续镜头；属展示作品，非工程性能基准 |
+| 抖音：50 分钟浏览器 Three.js 游戏，雷声实时合成 | [抖音视频](https://www.iesdouyin.com/share/video/7718278003603606810) | 可玩游戏演示视频 | 代码、3D、物理与程序化声音集成；额度和耗时数据以发布者自述为准 |
+| 抖音：西安宣传片代码化短片 | [抖音视频](https://www.iesdouyin.com/share/video/7718475052643093779) | 电影感短片 | 镜头编排、场景连续性与画面氛围；真人场景细节仍需人工复核 |
+
+### 第三方单文件与 API 实测
+
+| 素材 | 来源 | 类型 | 观察点 |
+|-|-|-|-|
+| PRISM BREAKER：43.2 KB 单文件 240Hz 弹球物理游戏，带 Web Audio | [FlyMy.AI](https://flymy.ai/blog/gpt-6-3-astra-vs-gpt-6-2-astra-claude-fable-5-2/) | 游戏录屏 mp4 + 单文件演示 | SAT 碰撞、角冲量、摩擦、多球混沌与同步音效；零外部库和素材文件 |
+| GPT-6.3 与 6.2 轨道引力沙盒分屏对照 | [FlyMy.AI](https://flymy.ai/blog/gpt-6-3-astra-vs-gpt-6-2-astra-claude-fable-5-2/) | 分屏录屏 mp4 | 同提示下行星取景、轨道弧线、HUD 和标签碰撞差异 |
+| 3D 粒子地形 + Web Audio 合成器 | [FlyMy.AI](https://flymy.ai/blog/gpt-6-3-astra-vs-gpt-6-2-astra-claude-fable-5-2/) | 音视觉交互录屏 mp4 | 琶音、低音脉冲与节拍地形波同步；44.1 kHz 立体声程序化音频 |
+| 音频 API 实测：咖啡师口语与合成音乐片段 | [FlyMy.AI](https://flymy.ai/blog/gpt-6-3-astra-vs-gpt-6-2-astra-claude-fable-5-2/) | API 返回文字 + 音频片段测试 | 转写、语气、背景噪声识别；耗时与成本为 FlyMy 网关口径，不等同官方生产账单 |
+
+### 素材使用边界
+
+- 社区视频多由创作者精心提示和筛选，发布结果通常是最佳案例；不能直接外推到普通用户任务。
+- X、抖音、FlyMy 页面中的视频链接可能随平台政策或作者删除变化；正式引用时保留发布页、作者、日期和原始截图。
+- 生成式 3D 场景和游戏需要检查几何穿帮、物理稳定性、素材版权、音效授权与隐私边界。
+- 长任务 Persistent 演示不代表模型可以跳过审批；涉及生产代码、客户数据、外部系统写操作时，仍需权限层、测试门禁和回滚预案。
+
 ## 参考
 
 1. Introducing GPT-6.3 Astra，OpenAI，http://www.shturl.cc/02a1af237cd01f631bf25b416f219b8e
-2. Introducing GPT-6.3 Astra with Stronger coding, native audio and video understanding, and persistent mode，OpenAI Developer Community，http://www.shturl.cc/de5d7ccff99b44c98728367dff042ebb
-3. GPT-6.3 Astra System Card，OpenAI Deployment Safety Hub，https://deploymentsafety.openai.com/gpt-6-3-astra
-4. ChatGPT release notes，OpenAI Help Center，http://www.shturl.cc/be19f74a3b78f262b8bc2eff0204564e
-5. Uploading files, audio, and videos to ChatGPT，OpenAI Help Center，http://www.shturl.cc/ec6370630d8d8eca52a2a692a25a470f
-6. ChatGPT Rate Card: Audio and video understanding，OpenAI Help Center，http://www.shturl.cc/41742eb6ad86412a452ebe090d24d13b
-7. Vals AI Benchmarks，Vals AI，https://www.vals.ai/benchmarks
